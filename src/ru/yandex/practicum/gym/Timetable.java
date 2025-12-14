@@ -4,17 +4,76 @@ import java.util.*;
 
 public class Timetable {
 
-    private /* как это хранить??? */ timetable;
+    private final HashMap<DayOfWeek, TreeMap<TimeOfDay, List<TrainingSession>>> timetable;
+
+    public Timetable() {
+        this.timetable = new HashMap<>();
+
+        for (DayOfWeek day : DayOfWeek.values()) {
+            timetable.put(day, new TreeMap<>());
+        }
+    }
 
     public void addNewTrainingSession(TrainingSession trainingSession) {
-        //сохраняем занятие в расписании
+        DayOfWeek day = trainingSession.getDayOfWeek();
+        TimeOfDay time = trainingSession.getTimeOfDay();
+
+        TreeMap<TimeOfDay, List<TrainingSession>> daySchedule = timetable.get(day);
+        List<TrainingSession> sessions = daySchedule.get(time);
+
+        if (sessions == null) {
+            sessions = new ArrayList<>();
+            daySchedule.put(time, sessions);
+        }
+
+        sessions.add(trainingSession);
     }
 
-    public /* непонятно, что возвращать */ getTrainingSessionsForDay(DayOfWeek dayOfWeek) {
-        //как реализовать, тоже непонятно, но сложность должна быть О(1)
+    public List<TrainingSession> getTrainingSessionsForDay(DayOfWeek dayOfWeek) {
+        TreeMap<TimeOfDay, List<TrainingSession>> daySchedule = timetable.get(dayOfWeek);
+        List<TrainingSession> result = new ArrayList<>();
+
+        for (TimeOfDay time : daySchedule.navigableKeySet()) {
+            result.addAll(daySchedule.get(time));
+        }
+
+        return result;
     }
 
-    public /* непонятно, что возвращать */ getTrainingSessionsForDayAndTime(DayOfWeek dayOfWeek, TimeOfDay timeOfDay) {
-        //как реализовать, тоже непонятно, но сложность должна быть О(1)
+    public List<TrainingSession> getTrainingSessionsForDayAndTime(DayOfWeek dayOfWeek, TimeOfDay timeOfDay) {
+        TreeMap<TimeOfDay, List<TrainingSession>> daySchedule = timetable.get(dayOfWeek);
+        List<TrainingSession> sessions = daySchedule.get(timeOfDay);
+
+        if (sessions == null) {
+            return new ArrayList<>();
+        } else {
+            return new ArrayList<>(sessions);
+        }
+    }
+
+    public List<CounterOfTrainings> getCountByCoaches() {
+        HashMap<Coach, Integer> coachCount = new HashMap<>();
+
+        for (DayOfWeek day : DayOfWeek.values()) {
+            TreeMap<TimeOfDay, List<TrainingSession>> daySchedule = timetable.get(day);
+
+            for (TimeOfDay time : daySchedule.navigableKeySet()) {
+                List<TrainingSession> sessions = daySchedule.get(time);
+
+                for (TrainingSession session : sessions) {
+                    Coach coach = session.getCoach();
+                    coachCount.put(coach, coachCount.getOrDefault(coach, 0) + 1);
+                }
+            }
+        }
+
+        List<CounterOfTrainings> result = new ArrayList<>();
+        for (Map.Entry<Coach, Integer> entry : coachCount.entrySet()) {
+            result.add(new CounterOfTrainings(entry.getKey(), entry.getValue()));
+        }
+
+        result.sort(Comparator.comparingInt(CounterOfTrainings::getCount).reversed());
+
+        return result;
     }
 }
