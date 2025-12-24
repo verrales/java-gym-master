@@ -4,13 +4,13 @@ import java.util.*;
 
 public class Timetable {
 
-    private final HashMap<DayOfWeek, TreeMap<TimeOfDay, List<TrainingSession>>> timetable;
+    private final HashMap<DayOfWeek, TreeMap<TimeOfDay, List<TrainingSession>>> timeTable;
 
     public Timetable() {
-        this.timetable = new HashMap<>();
+        this.timeTable = new HashMap<>();
 
         for (DayOfWeek day : DayOfWeek.values()) {
-            timetable.put(day, new TreeMap<>());
+            timeTable.put(day, new TreeMap<>());
         }
     }
 
@@ -18,7 +18,7 @@ public class Timetable {
         DayOfWeek day = trainingSession.getDayOfWeek();
         TimeOfDay time = trainingSession.getTimeOfDay();
 
-        TreeMap<TimeOfDay, List<TrainingSession>> daySchedule = timetable.get(day);
+        TreeMap<TimeOfDay, List<TrainingSession>> daySchedule = timeTable.get(day);
         List<TrainingSession> sessions = daySchedule.get(time);
 
         if (sessions == null) {
@@ -30,18 +30,20 @@ public class Timetable {
     }
 
     public List<TrainingSession> getTrainingSessionsForDay(DayOfWeek dayOfWeek) {
-        TreeMap<TimeOfDay, List<TrainingSession>> daySchedule = timetable.get(dayOfWeek);
+        TreeMap<TimeOfDay, List<TrainingSession>> daySchedule = timeTable.get(dayOfWeek);
         List<TrainingSession> result = new ArrayList<>();
 
         for (TimeOfDay time : daySchedule.navigableKeySet()) {
-            result.addAll(daySchedule.get(time));
+            if (daySchedule.get(time) != null) {
+                result.addAll(daySchedule.get(time));
+            }
         }
 
         return result;
     }
 
     public List<TrainingSession> getTrainingSessionsForDayAndTime(DayOfWeek dayOfWeek, TimeOfDay timeOfDay) {
-        TreeMap<TimeOfDay, List<TrainingSession>> daySchedule = timetable.get(dayOfWeek);
+        TreeMap<TimeOfDay, List<TrainingSession>> daySchedule = timeTable.get(dayOfWeek);
         List<TrainingSession> sessions = daySchedule.get(timeOfDay);
 
         if (sessions == null) {
@@ -55,7 +57,7 @@ public class Timetable {
         HashMap<Coach, Integer> coachCount = new HashMap<>();
 
         for (DayOfWeek day : DayOfWeek.values()) {
-            TreeMap<TimeOfDay, List<TrainingSession>> daySchedule = timetable.get(day);
+            TreeMap<TimeOfDay, List<TrainingSession>> daySchedule = timeTable.get(day);
 
             for (TimeOfDay time : daySchedule.navigableKeySet()) {
                 List<TrainingSession> sessions = daySchedule.get(time);
